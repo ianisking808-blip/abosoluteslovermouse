@@ -114,6 +114,3 @@ Grant Accessibility permission to the terminal/Python app, then restart the app.
 
 Use Python 3.10 or 3.11 and install from the provided requirements file.
 
-## License
-
-This repository currently has no open-source license. Please ask the repository owner for permission before copying, modifying, or redistributing the code.
