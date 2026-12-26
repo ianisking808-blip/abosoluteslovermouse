@@ -2,7 +2,7 @@
 
 A monochrome, hand-tracking air-mouse interface for macOS, Windows, and Linux.
 
-Move your hand in front of your webcam. The tips of your **thumb, index finger, and middle finger** form a triangle; the centre of that triangle controls the cursor. Extend your **pinky finger** to perform a left click.
+Move your hand in front of your webcam. The tips of your **thumb, index finger, and middle finger** form a triangle; the centre of that triangle controls the cursor. Spread your **pinky finger outward, away from your ring finger**, to perform a left click.
 
 ## Features
 
@@ -75,7 +75,7 @@ Restart the app after changing permissions.
 | Control | Action |
 |---|---|
 | Thumb + index + middle fingertips | Cursor target |
-| Extend pinky | Left click |
+| Spread pinky outward | Left click |
 | Pause tracking | Stops hand tracking and disables mouse control |
 | Enable mouse | Enables actual cursor movement and clicking |
 | Sensitivity slider | Adjusts cursor travel |
