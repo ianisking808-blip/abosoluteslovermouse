@@ -29,33 +29,16 @@ git clone https://github.com/ianisking808-blip/abosoluteslovermouse.git
 cd abosoluteslovermouse
 ```
 
-### 2. Create a virtual environment
-
-macOS / Linux:
+### 2. Install dependencies
 
 ```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
+python3.11 -m pip install -r requirements.txt
 ```
 
-Windows PowerShell:
-
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
+### 3. Run
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-### 4. Run
-
-```bash
-python absolute_solver.py
+python3.11 absolute_solver.py
 ```
 
 ## macOS permissions
@@ -96,10 +79,10 @@ BETTA SOLVER uses an adaptive **One Euro filter**. It reduces small hand tremors
 
 **ModuleNotFoundError**
 
-Activate your virtual environment and run:
+Install the dependencies again:
 
 ```bash
-python -m pip install -r requirements.txt
+python3.11 -m pip install -r requirements.txt
 ```
 
 **Camera not found**
@@ -113,4 +96,3 @@ Grant Accessibility permission to the terminal/Python app, then restart the app.
 **MediaPipe installation issues**
 
 Use Python 3.10 or 3.11 and install from the provided requirements file.
-
