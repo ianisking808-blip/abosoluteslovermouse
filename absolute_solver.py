@@ -301,7 +301,7 @@ class MainWindow(QMainWindow):
         controls.addStretch()
         main.addLayout(controls)
 
-        footer = QLabel("THUMB + INDEX + MIDDLE = CURSOR TARGET     /     PINKY EXTENSION = LEFT CLICK")
+        footer = QLabel("THUMB + INDEX + MIDDLE = CURSOR TARGET     /     SPREAD PINKY OUTWARD = LEFT CLICK")
         footer.setObjectName("footer")
         footer.setAlignment(Qt.AlignCenter)
         main.addWidget(footer)
