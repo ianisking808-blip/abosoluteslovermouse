@@ -72,6 +72,7 @@ class CameraWorker(QThread):
         self.filter_y = OneEuroFilter()
         self.last_click = 0.0
         self.pinky_was_up = False
+        self.pinky_candidate_frames = 0
         self.last_fps_time = time.perf_counter()
         self.frames = 0
         self.hands = mp.solutions.hands.Hands(
@@ -124,14 +125,47 @@ class CameraWorker(QThread):
                 sy = self.filter_y.filter(float(ny), now)
                 self.target_ready.emit(sx, sy)
 
-                # Pinky extension: compare tip to PIP joint, with a small margin.
-                pinky_tip = pts[20]
-                pinky_pip = pts[18]
-                pinky_up = pinky_tip.y < pinky_pip.y - 0.035
-                if pinky_up and not self.pinky_was_up and now - self.last_click > 0.45:
+                # Pinky-spread click: measure how far the pinky tip has
+                # moved away from the ring-finger tip, relative to palm width.
+                # This works when the hand is rotated; it does not depend on
+                # the pinky pointing toward the top of the camera image.
+                def dist2d(a, b):
+                    return math.hypot(a.x - b.x, a.y - b.y)
+
+                palm_width = max(dist2d(pts[5], pts[17]), 1e-5)
+                pinky_spread = dist2d(pts[20], pts[16]) / palm_width
+
+                # Also require the pinky to be reasonably straight so a
+                # naturally wide/curled hand is less likely to click.
+                v1 = np.array([pts[17].x - pts[18].x,
+                               pts[17].y - pts[18].y])
+                v2 = np.array([pts[20].x - pts[18].x,
+                               pts[20].y - pts[18].y])
+                denom = max(float(np.linalg.norm(v1) * np.linalg.norm(v2)), 1e-8)
+                pinky_angle = math.degrees(math.acos(
+                    float(np.clip(np.dot(v1, v2) / denom, -1.0, 1.0))
+                ))
+
+                # Hysteresis: a higher threshold to press, lower to release.
+                # Require 3 consecutive frames to reject landmark jitter.
+                if self.pinky_was_up:
+                    pinky_gesture = pinky_spread > 0.68 and pinky_angle > 130
+                else:
+                    pinky_gesture = pinky_spread > 0.86 and pinky_angle > 145
+
+                if pinky_gesture:
+                    self.pinky_candidate_frames += 1
+                else:
+                    self.pinky_candidate_frames = 0
+
+                pinky_confirmed = self.pinky_candidate_frames >= 3
+                if (pinky_confirmed and not self.pinky_was_up
+                        and now - self.last_click > 0.35):
                     self.click_ready.emit()
                     self.last_click = now
-                self.pinky_was_up = pinky_up
+                    self.pinky_was_up = True
+                elif not pinky_gesture and self.pinky_candidate_frames == 0:
+                    self.pinky_was_up = False
 
                 # Draw a clean hand skeleton and target triangle.
                 for a, b in mp.solutions.hands.HAND_CONNECTIONS:
@@ -150,6 +184,7 @@ class CameraWorker(QThread):
                 self.status_ready.emit("TARGET LOCKED")
             else:
                 self.pinky_was_up = False
+                self.pinky_candidate_frames = 0
                 if self.tracking_enabled:
                     self.status_ready.emit("SEARCHING FOR HAND")
                 else:
